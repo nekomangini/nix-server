@@ -6,42 +6,7 @@ let
   tmux = pkgs.tmux;
   foot = pkgs.foot;
   htop = pkgs.htop;
-  awww = pkgs.awww;
-  fuzzel = pkgs.fuzzel;
-  eza = pkgs.eza;
   emacs = config.programs.emacs.package;
-
-  # ===== WALLPAPER =====
-  wallDir = "${config.home.homeDirectory}/nix-server/wallpaper";
-
-  wallpaperPicker =
-    name: output: dir:
-    pkgs.writeShellScriptBin name ''
-      choice=$(
-        while IFS= read -r file; do
-          printf '%s\0icon\x1f%s/%s\n' "$file" "${dir}" "$file"
-        done < <(${eza}/bin/eza -1 "${dir}") \
-          | ${fuzzel}/bin/fuzzel --dmenu
-      ) || exit 0
-      [ -n "$choice" ] || exit 0
-
-      exec ${awww}/bin/awww img --outputs ${output} "${dir}/$choice"
-    '';
-
-  wdvi = wallpaperPicker "wdvi" "DVI-D-1" wallDir;
-  wdp = wallpaperPicker "wdp" "DP-1" wallDir;
-  whdmi = wallpaperPicker "whdmi" "HDMI-A-1" "${wallDir}";
-
-  # Ask which monitor, then run the matching picker
-  nwall = pkgs.writeShellScriptBin "nwall" ''
-    monitor=$(printf '%s\n' DVI-D-1 DP-1 HDMI-A-1 | ${fuzzel}/bin/fuzzel --dmenu -p "monitor: ") || exit 0
-
-    case "$monitor" in
-      DVI-D-1)  exec ${wdvi}/bin/wdvi ;;
-      DP-1)     exec ${wdp}/bin/wdp ;;
-      HDMI-A-1) exec ${whdmi}/bin/whdmi ;;
-    esac
-  '';
 
   # ===== Emacs Terminal =====
   nkt = pkgs.writeShellScriptBin "nkt" ''
@@ -62,6 +27,13 @@ let
       addr=$(${pkgs.hyprland}/bin/hyprctl clients -j \
         | $jq -r --arg a "$app" '[.[] | select((.class | ascii_downcase) == ($a | ascii_downcase))][0].address // empty')
       [ -n "$addr" ] && exec ${pkgs.hyprland}/bin/hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })"
+    elif [ -n "''${MANGO_INSTANCE_SIGNATURE:-}" ]; then
+      id=$(mmsg get all-clients 2>/dev/null \
+        | $jq -r --arg a "$app" '
+            [.. | objects
+             | select(((.appid // .app_id // .class // "") | ascii_downcase) == ($a | ascii_downcase))][0]
+            | (.id // empty)')
+      [ -n "$id" ] && exec mmsg dispatch focusid "client,$id"
     fi
     exec "$@"
   '';
@@ -106,9 +78,6 @@ let
     new_tab docs
     launch ${tmux}/bin/tmux new-session -A -s main
 
-    new_tab ssh
-    launch ${tmux}/bin/tmux new-session -A -s ssh
-
     new_tab monitor
     launch ${htop}/bin/htop
   '';
@@ -148,12 +117,6 @@ in
     (writeShellScriptBin "dev-workspace" ''
       exec ${kitty}/bin/kitty --session ${kittySession}
     '')
-
-    # ===== WALLPAPER=====
-    wdvi
-    wdp
-    whdmi
-    nwall
 
     # ===== Scripts=====
     # Joplin
