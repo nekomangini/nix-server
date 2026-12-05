@@ -31,5 +31,7 @@
     tldr
     arandr
     xwininfo
+    # emacs
+    libtool
   ];
 }
