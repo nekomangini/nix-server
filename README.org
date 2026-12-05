@@ -59,6 +59,7 @@ Multi-compositor setup, switched per-session depending on what I'm feeling:
 - *Qtile* — alternative X11 window manager
 - *Niri* — main compositor (dual/triple monitor); uses Kanshi for dynamic output management instead of inline =output= configurations in =config.kdl=
 - *Hyprland* — alternative compositor, integrated with the Noctalia Shell
+- *MangoWM* — alternative Wayland compositor for single-monitor setup, integrated with the Noctalia Shell
 
 Shared stack across all compositors:
 - *UI & Terminal* — Waybar/panel, Fuzzel/Rofi launchers, Dunst notifications, Kitty/Alacritty
@@ -141,15 +142,6 @@ home-manager switch --flake .#roxy
 #+end_src
 
 Emacs itself is installed with pacman. This repo only provides the Doom config and the =EDITOR= settings. Everything under =modules/nixos/= is NixOS-only and is never evaluated for =roxy=.
-
-** TODOs
-
-- [X] Migrate Hyprland configuration from Hyprlang to Lua
-- [X] Enable GPU acceleration for machine learning in Immich
-- [X] Clean up and reorganize packages
-- [X] Migrate remaining GitHub repositories to Forgejo
-- [ ] Deploy Vaultwarden
-- [ ] Cleanup Raku scripts
 
 ** Screenshots
 

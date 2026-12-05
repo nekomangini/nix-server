@@ -81,8 +81,8 @@
 ;; Use the NixOS path for Fish
 (setq-default explicit-shell-file-name "/run/current-system/sw/bin/fish")
 
-;; Commented out because I am using eshell
-;; (setq-default vterm-shell "/run/current-system/sw/bin/fish")
+;; Uncommented out because I am now using vterm; comment out for eshell
+(setq-default vterm-shell "/run/current-system/sw/bin/fish")
 
 ;;; ============================================================================
 ;;; COMPLETION (Vertico + Orderless + Consult)
@@ -857,6 +857,194 @@
 (map! :leader
       :desc "tmux: pick pane"        "o x" #'my/tmux-capture-pane
       :desc "tmux: dotfiles console" "o X" (cmd! (my/tmux-capture-named "dotfiles" "console")))
+
+(map! :after centaur-tabs
+      :n "[ n" #'centaur-tabs-backward
+      :n "] n" #'centaur-tabs-forward)
+
+(defvar my/popup-frame-names nil "Popup frames shown through mango named scratchpads.")
+(defvar my/reserved-frame-names nil "Frames that are never the main frame.")
+
+;; setq (not defvar's value) so that reloading the config updates a running daemon
+(setq my/popup-frame-names '("emacs-agenda" "emacs-media")
+      my/reserved-frame-names (append '("emacs-term" "doom-capture"
+                                        "emacs-run-launcher" "emacs-float")
+                                      my/popup-frame-names))
+
+(defun my/frame-named (name)
+  (seq-find (lambda (f) (equal (frame-parameter f 'name) name)) (frame-list)))
+
+(defun my/main-frame ()
+  "The frame that shell scripts should act on."
+  (or (my/frame-named "emacs-main")
+      (seq-find (lambda (f)
+                  (and (display-graphic-p f)
+                       (not (frame-parameter f 'parent-frame))
+                       (not (member (frame-parameter f 'name) my/reserved-frame-names))))
+                (frame-list))
+      (selected-frame)))
+
+(defun my/main-dir ()
+  "Directory of the buffer shown in the main frame."
+  (buffer-local-value 'default-directory
+                      (window-buffer (frame-selected-window (my/main-frame)))))
+
+;; Strip kitty's shell-integration env if the daemon inherited it from a kitty window.
+;; Harmless once the daemon starts cleanly, so delete this after that.
+(when-let ((dirs (getenv "XDG_DATA_DIRS")))
+  (setenv "XDG_DATA_DIRS"
+          (string-join
+           (seq-remove (lambda (d) (string-match-p "kitty.*shell-integration" d))
+                       (split-string dirs ":" t))
+           ":")))
+(dolist (e (seq-filter (lambda (e) (string-prefix-p "KITTY_" e)) process-environment))
+  (setenv (car (split-string e "=")) nil))
+
+;; (setq server-raise-frame nil)  ; uncomment if Emacs keeps pulling focus on its own
+
+(after! vterm
+  (setq vterm-environment '("TERM=xterm-256color")
+        vterm-max-scrollback 20000
+        vterm-buffer-name-string "vterm %s"))
+
+(set-language-environment "UTF-8")
+(set-default-coding-systems 'utf-8)
+(custom-set-faces!
+  '(vterm :family "Geistmono Nerd Font"))
+
+(defvar-local my/vterm-name nil
+  "Logical name of a named vterm buffer. Lookup uses this tag, not the buffer name.")
+
+(defun my/vterm--find (name)
+  (seq-find (lambda (b) (equal (buffer-local-value 'my/vterm-name b) name))
+            (buffer-list)))
+
+(defun my/vterm (name &optional dir cmd)
+  "Jump to the vterm called NAME, creating it in DIR (running CMD) if needed."
+  (require 'vterm)
+  (let ((buf (my/vterm--find name)))
+    (if (buffer-live-p buf)
+        (pop-to-buffer-same-window buf)
+      (let ((default-directory (expand-file-name (or dir default-directory)))
+            (new (generate-new-buffer-name (format "vterm %s" name))))
+        (vterm new)
+        (with-current-buffer (get-buffer new)
+          (setq-local my/vterm-name name)
+          (when cmd (vterm-send-string (concat cmd "\n"))))))))
+
+(defun my/vterm--persist (name)
+  "Wrap the session in abduco, when installed, so it outlives Emacs."
+  (when (executable-find "abduco")
+    (format "abduco -A %s $SHELL" name)))
+
+(defun my/vterm-sys ()
+  "System work: rebuilds, in the nix repo."
+  (interactive)
+  (my/vterm "sys" "~/nix-server" (my/vterm--persist "sys")))
+
+(defvar my/rebuild-command "nh os switch . 2>&1 | tee /tmp/rebuild.log"
+  "Rebuild command; the log survives an abduco detach.")
+
+(defun my/vterm-rebuild ()
+  "Run the rebuild in the sys vterm."
+  (interactive)
+  (my/vterm-sys)
+  (vterm-send-string (concat my/rebuild-command "\n")))
+
+(defun my/vterm-logs ()
+  (interactive)
+  (my/vterm "logs" "~" "journalctl -f -n 200"))
+
+(defun my/vterm-dev ()
+  "One dev vterm per project, at the project root."
+  (interactive)
+  (let ((root (or (projectile-project-root) default-directory)))
+    (my/vterm (concat "dev:" (file-name-nondirectory (directory-file-name root)))
+              root)))
+
+(defun my/vterm-switch ()
+  "Pick among open vterm buffers."
+  (interactive)
+  (let ((names (mapcar #'buffer-name
+                       (seq-filter (lambda (b)
+                                     (eq (buffer-local-value 'major-mode b) 'vterm-mode))
+                                   (buffer-list)))))
+    (if names
+        (pop-to-buffer-same-window (completing-read "vterm: " names nil t))
+      (user-error "No vterm buffers"))))
+
+(defun my/vterm-here ()
+  "New vterm in the current buffer's directory."
+  (interactive)
+  (require 'vterm)
+  (vterm (generate-new-buffer-name "*vterm*")))
+
+(defalias 'my-open-vterm-at-point #'my/vterm-here)
+
+(defun my/vterm-in-frame ()
+  "Make the selected frame a lone vterm, starting where the main frame is working."
+  (interactive)
+  (require 'vterm)
+  (let ((default-directory (my/main-dir)))
+    (vterm (generate-new-buffer-name "*vterm*")))
+  (delete-other-windows))
+
+(defun my/new-frame-with-vterm ()
+  "Focus the terminal frame, creating it only if it does not exist."
+  (interactive)
+  (if-let ((f (my/frame-named "emacs-term")))
+      (select-frame-set-input-focus f)
+    (let ((frame (make-frame '((name . "emacs-term")))))
+      (select-frame-set-input-focus frame)
+      (with-selected-frame frame (my/vterm-in-frame)))))
+
+;; Doom gives every new frame its own "#N" workspace. Popup frames reuse a
+;; named workspace instead, so skip Doom's per-frame association for them.
+(defun my/skip-popup-workspace-a (fn frame &rest args)
+  (unless (member (frame-parameter frame 'name) my/popup-frame-names)
+    (apply fn frame args)))
+
+(after! persp-mode
+  (when (fboundp '+workspaces-associate-frame-fn)
+    (advice-add '+workspaces-associate-frame-fn :around #'my/skip-popup-workspace-a)))
+
+(defun my/popup-close-on-quit ()
+  "Make `q' (quit-window) delete this popup's frame."
+  (set-window-dedicated-p (selected-window) t))
+
+(defun my/popup-workspace (name)
+  "Use the workspace NAME for this popup frame, creating it only when missing."
+  (when (and (fboundp '+workspace-switch) (bound-and-true-p persp-mode))
+    (+workspace-switch name t)))
+
+(defun my/popup-agenda ()
+  (my/popup-workspace "agenda")
+  (let ((org-agenda-window-setup 'current-window))
+    (org-agenda nil "a"))
+  (delete-other-windows)
+  (my/popup-close-on-quit))
+
+(defun my/popup-file (file &optional workspace)
+  "Open FILE alone in this popup frame, in WORKSPACE if given."
+  (when workspace (my/popup-workspace workspace))
+  (find-file (expand-file-name file))
+  (delete-other-windows))
+
+(defun my/open-dir (&optional dir)
+  "Open DIR in the main frame with dirvish, or dired if dirvish is missing."
+  (let ((dir (expand-file-name (or dir default-directory))))
+    (with-selected-frame (my/main-frame)
+      (if (fboundp 'dirvish) (dirvish dir) (dired dir)))))
+
+(map! :leader
+      (:prefix ("v" . "vterm")
+       :desc "new here"   "v" #'my/vterm-here
+       :desc "term frame" "f" #'my/new-frame-with-vterm
+       :desc "switch"     "b" #'my/vterm-switch
+       :desc "sys"        "s" #'my/vterm-sys
+       :desc "rebuild"    "r" #'my/vterm-rebuild
+       :desc "logs"       "l" #'my/vterm-logs
+       :desc "dev"        "d" #'my/vterm-dev))
 
 ;; Here are some additional functions/macros that will help you configure Doom.
 ;;
