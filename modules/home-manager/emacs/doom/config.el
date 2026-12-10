@@ -48,7 +48,8 @@
 ;; (setq doom-theme 'ef-bio)
 ;; (setq doom-theme 'ef-atlantis)
 ;; (setq doom-theme 'ef-fig)
-(setq doom-theme 'ef-cherie)
+;; (setq doom-theme 'ef-cherie)
+
 
 ;; Doom
 ;; (setq doom-theme 'doom-acario-dark)
@@ -59,7 +60,7 @@
 ;; (setq doom-theme 'doom-solarized-dark)
 ;; (setq doom-theme 'doom-tokyo-night)
 ;; (setq doom-theme 'doom-oksolar-dark)
-;; (setq doom-theme 'doom-moonlight)
+(setq doom-theme 'doom-moonlight)
 ;; (setq doom-theme 'modus-vivendi)
 
 (set-frame-parameter nil 'screen-gamma 1.8)
@@ -719,6 +720,9 @@
       org-caldav-sync-direction 'twoway
       org-caldav-save-directory "~/notes/.org-caldav-sync/"))
 
+(map! :leader
+      :desc "Launch org-caldav-sync" "o c" #'org-caldav-sync)
+
 (use-package! xdg-launcher
   :commands (xdg-launcher-run-app))
 
@@ -1045,6 +1049,47 @@
        :desc "rebuild"    "r" #'my/vterm-rebuild
        :desc "logs"       "l" #'my/vterm-logs
        :desc "dev"        "d" #'my/vterm-dev))
+
+;; name, folder, commit-message prefix
+(defconst my-sync-repos
+  '(("notes"     "/home/nekomangini/notes/"                   "update notes")
+    ("blog"      "/mnt/D/dev/02-areas/nekomangini.github.io/" "update blog")
+    ("nekopaper" "/mnt/D/dev/02-areas/nekopaper/"             "chore: update wallpaper")))
+
+(defun my-sync--git (&rest args)
+  "Run git with ARGS. Output goes to *sync-log*. Return the exit code."
+  (apply #'call-process "git" nil "*sync-log*" t args))
+
+(defun my-sync--git! (&rest args)
+  "Like `my-sync--git', but signal an error if git fails."
+  (unless (zerop (apply #'my-sync--git args))
+    (user-error "git %s failed (see *sync-log*)" (string-join args " "))))
+
+(defun my-sync-manager (name)
+  "Pull, commit and push the repo called NAME."
+  (interactive (list (completing-read "Sync repo: " my-sync-repos nil t)))
+  (let* ((repo (cdr (assoc name my-sync-repos)))
+         (default-directory (car repo))
+         (msg (format "%s %s" (cadr repo) (format-time-string "%m-%d-%Y"))))
+    (my-sync--git! "pull")
+
+    ;; nekopaper needs its JSON regenerated first
+    (when (equal name "nekopaper")
+      (unless (zerop (call-process "python" nil "*sync-log*" t "make_json.py"))
+        (user-error "make_json.py failed (see *sync-log*)"))
+      (when (file-exists-p "wallpapers.json")
+        (rename-file "wallpapers.json" "public/wallpapers.json" t)))
+
+    (my-sync--git! "add" ".")
+    ;; `git diff --cached --quiet' exits 0 when nothing is staged
+    (if (zerop (my-sync--git "diff" "--cached" "--quiet"))
+        (message "No changes in %s" name)
+      (my-sync--git! "commit" "-m" msg)
+      (my-sync--git! "push")
+      (message "Synced %s" name))))
+
+(map! :leader
+      :desc "Sync repos" "o s" #'my-sync-manager)
 
 ;; Here are some additional functions/macros that will help you configure Doom.
 ;;
