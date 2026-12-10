@@ -264,6 +264,17 @@ in
               };
             };
           }
+          {
+            "qBittorrent" = {
+              description = "Torrent client";
+              href = "http://qbittorrent.home";
+              icon = "qbittorrent.png";
+              widget = {
+                type = "qbittorrent";
+                url = "http://${pc-server}:8080";
+              };
+            };
+          }
         ];
       }
     ];

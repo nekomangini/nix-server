@@ -58,6 +58,9 @@
       "http://seanime.home" = {
         extraConfig = "reverse_proxy localhost:43211";
       };
+      "http://qbittorrent.home" = {
+        extraConfig = "reverse_proxy 127.0.0.1:8080";
+      };
     };
   };
 

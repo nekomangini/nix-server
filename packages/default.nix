@@ -6,7 +6,6 @@
 
     ./emacs
     ./tmux
-    ./sync
     ./helix
     ./websearch
     ./powermenu
