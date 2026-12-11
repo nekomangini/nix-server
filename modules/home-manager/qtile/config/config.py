@@ -195,12 +195,6 @@ keys = [
         lazy.spawn("x-screenshot BOTH"),
         desc="Screenshot all monitors",
     ),
-    Key(
-        [mod],
-        "b",
-        lazy.spawn("x11-websearch"),
-        desc="Search the Web",
-    ),
     # ── MOUSE EMULATION  ──────────────────
     Key([mod, "mod1"], "h", lazy.spawn("xdotool mousemove_relative -- -20 0")),
     Key([mod, "mod1"], "j", lazy.spawn("xdotool mousemove_relative -- 0 20")),

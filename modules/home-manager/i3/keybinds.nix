@@ -39,9 +39,6 @@ in
         # NOTE: Check modules/scripts/x11-powermenu.nix
         "${mod}+x" = "exec x-powermenu";
 
-        # NOTE: Check modules/scripts/x11-webseach.nix
-        "${mod}+b" = "exec x11-websearch";
-
         # ===== WINDOW MANAGEMENT =====
         "${mod}+q" = "kill";
         "${mod}+f" = "fullscreen toggle";
