@@ -572,8 +572,6 @@ binds {
     Mod+Y { spawn "emacs-dired-wayland"; }
     // Mod+Y { spawn "emacsclient" "-c" "-a" "" "-e" "(dirvish)"; }
     // Mod+Y { spawn "emacsclient" "-e" "(emacs-run-launcher)";}
-    // TODO:
-    Mod+B       { spawn "wayland-websearch"; }
 
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.

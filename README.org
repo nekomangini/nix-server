@@ -4,13 +4,13 @@ My personal Nix configuration: a NixOS desktop and home lab, plus a laptop runni
 
 ** Machines
 
-|--------------+------------+----------------+---------------------------------------------------------------------------------------|
-| Name         | Role       | System         | Notes                                                                                 |
-|--------------+------------+----------------+---------------------------------------------------------------------------------------|
+|------------+------------+----------------+-------------------------------------------------------------------------------------|
+| Name       | Role       | System         | Notes                                                                               |
+|------------+------------+----------------+-------------------------------------------------------------------------------------|
 | =sylphiette= | 🖥️ Desktop | NixOS          | i3-7100, 16GB RAM, GTX 1050 Ti · static IP =192.168.1.200= · runs the home lab stack  |
 | =roxy=       | 💻 Laptop  | Omarchy (Arch) | IdeaPad 120S, 2GB RAM · standalone Home Manager (=homeConfigurations.roxy=), no NixOS |
-| =eris=       | 💻 Laptop  | -              | Acer Aspire                                                                           |
-|--------------+------------+----------------+---------------------------------------------------------------------------------------|
+| =eris=       | 💻 Laptop  | -              | Acer Aspire                                                                         |
+|------------+------------+----------------+-------------------------------------------------------------------------------------|
 
 ** Structure
 
@@ -113,8 +113,6 @@ Raku-based CLI tools packaged as Nix derivations and wired into the shell:
 
 - =tmux/= — session manager, plus a dedicated Ruby on Rails dev-environment launcher
 - =powermenu/= — Wayland and X11 power menus
-- =websearch/= — Wayland and X11 quick-search launchers
-- =sync/= — sync helpers (notes, [[https://nekomangini.github.io][blog]], [[https://nekopaper.netlify.app][nekopaper]])
 - =helix/=, =emacs/= — editor session helpers
 
 ** Usage
