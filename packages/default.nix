@@ -7,7 +7,6 @@
     ./emacs
     ./tmux
     ./helix
-    ./websearch
     ./powermenu
   ];
 }
