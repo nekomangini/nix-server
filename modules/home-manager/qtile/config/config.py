@@ -1,4 +1,4 @@
-# Qtile Configuration for NixOS - Dual Monitor Setup
+# Qtile Configuration for NixOS - Single Monitor Setup
 # import os
 import subprocess
 from libqtile import bar, layout, widget, hook
@@ -103,7 +103,12 @@ keys = [
     # ── LAUNCH APPLICATIONS  ──────────────────
     Key([mod], "Return", lazy.spawn(terminal), desc="Launch terminal"),
     Key([mod], "d", lazy.spawn("rofi -show drun"), desc="Launch rofi"),
-    Key([mod], "e", lazy.spawn(doom), desc="Launch Emacs"),
+    Key(
+        [mod],
+        "e",
+        lazy.spawn(doom),
+        desc="Launch/focus Emacs",
+    ),
     Key(
         [mod],
         "s",
@@ -122,18 +127,18 @@ keys = [
     # ),
     # Key([mod], "Tab", lazy.screen.toggle_group(), desc="Toggle to previous workspace"),
     # ── WORKSPACE NAVIGATION  ──────────────────
-    # Key(
-    #     [mod],
-    #     "o",
-    #     lazy.screen.next_group(skip_empty=True),
-    #     desc="Move to next workspace",
-    # ),
-    # Key(
-    #     [mod],
-    #     "i",
-    #     lazy.screen.prev_group(skip_empty=True),
-    #     desc="Move to previous workspace",
-    # ),
+    Key(
+        [mod],
+        "o",
+        lazy.screen.next_group(skip_empty=True),
+        desc="Move to next workspace",
+    ),
+    Key(
+        [mod],
+        "i",
+        lazy.screen.prev_group(skip_empty=True),
+        desc="Move to previous workspace",
+    ),
     # ── QTILE SYSTEM  ──────────────────
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
     Key([mod, "control"], "q", lazy.shutdown(), desc="Shutdown Qtile"),
@@ -174,26 +179,8 @@ keys = [
     Key(
         [],
         "Print",
-        lazy.spawn("x-screenshot DVI"),
-        desc="Screenshot DVI monitor",
-    ),
-    Key(
-        ["shift"],
-        "Print",
-        lazy.spawn("x-screenshot HDMI"),
+        lazy.spawn("x-single-screenshot"),
         desc="Screenshot HDMI monitor",
-    ),
-    Key(
-        ["mod1"],
-        "Print",
-        lazy.spawn("x-screenshot DP"),
-        desc="Screenshot DP monitor",
-    ),
-    Key(
-        ["control"],
-        "Print",
-        lazy.spawn("x-screenshot BOTH"),
-        desc="Screenshot all monitors",
     ),
     # ── MOUSE EMULATION  ──────────────────
     Key([mod, "mod1"], "h", lazy.spawn("xdotool mousemove_relative -- -20 0")),
@@ -211,13 +198,6 @@ keys = [
     Key([mod, "mod1"], "y", lazy.spawn("xdotool click --clearmodifiers 4")),
     # ── Scroll Wheel DOWN ──────────────────────────────────────────
     Key([mod, "mod1"], "p", lazy.spawn("xdotool click --clearmodifiers 5")),
-    # ── MULTI MONITOR SETUP + MONITOR NAVIGATION  ──────────────────
-    Key([mod], "comma", lazy.to_screen(2), desc="Focus DP-1"),
-    Key([mod], "period", lazy.to_screen(1), desc="Focus HDMI-0"),
-    Key([mod], "slash", lazy.to_screen(0), desc="Focus DVI-D-0"),
-    Key([mod, "shift"], "comma", lazy.window.toscreen(2), desc="Move to DP-1"),
-    Key([mod, "shift"], "period", lazy.window.toscreen(1), desc="Move to HDMI-0"),
-    Key([mod, "shift"], "slash", lazy.window.toscreen(0), desc="Move to DVI-D-0"),
 ]
 
 # ── Layouts  ──────────────────
@@ -277,62 +257,96 @@ layouts = [
 # ── GROUPS  ──────────────────
 # FIX: Monitor arrangement
 groups_names = [
-    # ── Monitor (DP-1 / 32"): 1 ──────────────────
+    # ── Monitor (HDMI-0 / 22"): ──────────────────
     (
         "1",
         {
             "label": "1",
             "layout": "max",
-            "screen_affinity": 2,  # DP-1 is screen 2
             "matches": [
-                Match(wm_class="kitty"),
-                Match(wm_class="helium"),
-                Match(wm_class="gwenview"),
-                Match(wm_class="Zathura"),
-                Match(wm_class="brave-browser"),
+                Match(wm_class="Emacs"),
             ],
         },
     ),
-    # ── Monitor (HDMI-0 / 22" vertical): 3 ──────────────────
     (
         "2",
         {
             "label": "2",
             "layout": "max",
-            "screen_affinity": 1,  # HDMI-0 is screen 1
             "matches": [
-                Match(wm_class="dev.zed.Zed"),
-                Match(wm_class="jetbrains-studio"),
-                Match(wm_class="org.kde.okular"),
-                Match(wm_class="Alacritty"),
                 Match(wm_class="vivaldi-stable"),
+                Match(wm_class="helium"),
+                Match(wm_class="brave-browser"),
             ],
         },
     ),
-    # ── Monitor (DVI-D-0 / 22" horizontal): 2 ──────────────────
     (
         "3",
         {
             "label": "3",
             "layout": "max",
-            "screen_affinity": 0,  # DVI-D-0 is screen 0
+            "matches": [
+                Match(wm_class="kitty"),
+                Match(wm_class="Alacritty"),
+                Match(wm_class="jetbrains-studio"),
+                Match(wm_class="kdeconnect-app"),
+            ],
+        },
+    ),
+    (
+        "4",
+        {
+            "label": "4",
+            "layout": "max",
             "matches": [
                 Match(wm_class="dolphin"),
+                Match(wm_class="gwenview"),
+                Match(wm_class="org.kde.okular"),
+                Match(wm_class="Zathura"),
                 Match(wm_class="io.github.alainm23.planify"),
                 Match(wm_class="joplin-app-desktop"),
                 Match(wm_class="obsidian"),
+            ],
+        },
+    ),
+    (
+        "5",
+        {
+            "label": "5",
+            "layout": "max",
+            "matches": [
                 Match(wm_class="krita"),
-                Match(wm_class="kdeconnect-app"),
                 Match(wm_class="PixiEditor.Desktop"),
-                Match(wm_class="(Unsaved) - Blender 5.1.1"),
+                Match(wm_class="Blender 5.1.1"),
                 Match(wm_class="Godot"),
-                Match(wm_class="Emacs"),
             ],
         },
     ),
 ]
 
 groups = [Group(name, **kwargs) for name, kwargs in groups_names]
+
+
+# Bind both switch-to-group and move-window-to-group in one loop
+for name, _ in groups_names:
+    keys.extend(
+        [
+            # Switch to workspace (toggle=False prevents weird behavior on dual monitors; if 2nd monitor is plugged in)
+            Key(
+                [mod],
+                name,
+                lazy.group[name].toscreen(toggle=False),
+                desc=f"Switch to group {name}",
+            ),
+            # Move focused window to workspace (add switch_group=True if you want to follow the window)
+            Key(
+                [mod, "shift"],
+                name,
+                lazy.window.togroup(name, switch_group=False),
+                desc=f"Move window to group {name}",
+            ),
+        ]
+    )
 
 # ── SCRATCHPAD  ──────────────────
 groups.append(
@@ -353,16 +367,6 @@ groups.append(
         ],
     )
 )
-
-for name, kwargs in groups_names:
-    keys.append(
-        Key(
-            [mod, "shift"],
-            name,
-            lazy.window.togroup(name),
-            desc=f"Move window to group {name}",
-        )
-    )
 
 # ── Widget defaults  ──────────────────
 widget_defaults = dict(
@@ -509,27 +513,6 @@ def create_widgets():
 
 
 screens = [
-    # ── Screen 0: DVI-D-0 (22") Horizontal ──────────────────
-    Screen(
-        bottom=bar.Bar(
-            [make_tasklist()],
-            28,
-            background=colors["bg"],
-            opacity=1.00,
-            margin=[4, 6, 0, 6],
-        ),
-    ),
-    # ── Screen 1: HDMI-0 (22") Vertical ──────────────────────
-    Screen(
-        bottom=bar.Bar(
-            [make_tasklist()],
-            28,
-            background=colors["bg"],
-            opacity=1.00,
-            margin=[4, 6, 0, 6],
-        ),
-    ),
-    # ── Screen 2: DP-1 (32") ─────────────────────────────────
     Screen(
         top=bar.Bar(
             create_widgets(),
@@ -588,7 +571,8 @@ floating_layout = layout.Floating(
 )
 
 auto_fullscreen = True
-focus_on_window_activation = "smart"
+# focus_on_window_activation = "smart" # for multiple monitors
+focus_on_window_activation = "focus"
 reconfigure_screens = True
 auto_minimize = True
 wl_input_rules = None
@@ -598,5 +582,5 @@ wmname = "LG3D"
 # ── Autostart hook ──────────────────────────────────────────
 @hook.subscribe.startup_once
 def autostart():
-    # NOTE: check modules/scripts/qtile-autostart.nix
+    # NOTE: check modules/home-manager/qtile/qtile-autostart.nix
     subprocess.Popen(["qtile-autostart"])
