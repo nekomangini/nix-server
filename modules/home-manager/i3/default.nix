@@ -7,6 +7,7 @@
     ./autostart.nix
     ./rules.nix
     ./panel.nix
+    ../x11-emacs.nix
   ];
 
   xsession.windowManager.i3 = {
@@ -37,5 +38,6 @@
     '';
   };
 
-  myModules.emacs.sessions.i3 = pkgs.emacs-gtk;
+  # NOTE: commented out and used x11-emacs.nix
+  # myModules.emacs.sessions.i3 = pkgs.emacs-gtk;
 }
