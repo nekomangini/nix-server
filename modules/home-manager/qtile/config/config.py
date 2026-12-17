@@ -110,9 +110,15 @@ keys = [
         desc="Launch/focus Emacs",
     ),
     Key(
+        [mod, "Shift"],
+        "e",
+        lazy.group["scratchpad"].dropdown_toggle("emacs_gui"),
+        desc="Toggle Emacs GUI dropdown",
+    ),
+    Key(
         [mod],
         "s",
-        lazy.group["scratchpad"].dropdown_toggle("emacs_scratchpad"),
+        lazy.group["scratchpad"].dropdown_toggle("popup_terminal"),
         desc="Toggle Emacs scratchpad",
     ),
     # ── LAYOUT MANAGEMENT  ──────────────────
@@ -354,9 +360,20 @@ groups.append(
         "scratchpad",
         [
             DropDown(
-                "emacs_scratchpad",
+                "popup_terminal",
                 # NOTE: check modules/home-manager/shell/scripts.nix
-                "doom-terminal",
+                "popup-terminal",
+                x=0.05,
+                y=0.05,
+                width=0.9,
+                height=0.9,
+                opacity=1.0,
+                on_focus_lost_hide=True,
+            ),
+            DropDown(
+                "emacs_gui",
+                "emacs-dropdown",
+                match=Match(title="emacs-dropdown"),
                 x=0.05,
                 y=0.05,
                 width=0.9,
