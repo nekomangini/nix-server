@@ -148,8 +148,9 @@ in
     emacs-dired
     emacs-dired-wayland
 
-    (writeShellScriptBin "doom-terminal" ''
-      exec ${kitty}/bin/kitty --hold ${ec} -nw -a ""
+    (writeShellScriptBin "emacs-dropdown" ''
+      exec ${ec} -n -c -a "" -F '((name . "emacs-dropdown"))' \
+        -e '(doom/switch-to-scratch-buffer)'
     '')
 
     # ===== Emacs hub (mango binds) =====
@@ -180,6 +181,10 @@ in
     # ===== X11 Terminal =====
     (writeShellScriptBin "dev-workspace" ''
       exec ${kitty}/bin/kitty --session ${kittySession}
+    '')
+
+    (writeShellScriptBin "popup-terminal" ''
+      exec ${kitty}/bin/kitty"
     '')
 
     # ===== Scripts=====
