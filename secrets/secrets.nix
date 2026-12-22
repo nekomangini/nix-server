@@ -8,11 +8,11 @@ in
     nekomangini
     local
   ];
-  "netdata-discord.age".publicKeys = [
+  "nextcloud-admin.age".publicKeys = [
     nekomangini
     local
   ];
-  "nextcloud-admin.age".publicKeys = [
+  "beszel-env.age".publicKeys = [
     nekomangini
     local
   ];

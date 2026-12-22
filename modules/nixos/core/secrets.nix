@@ -7,14 +7,12 @@
         file = ../../../secrets/homepage.env.age;
         owner = "nekomangini";
       };
-      "netdata-discord" = {
-        file = ../../../secrets/netdata-discord.age;
-        owner = "netdata";
-        group = "netdata";
-        mode = "0640";
-      };
       "nextcloud-admin" = {
         file = ../../../secrets/nextcloud-admin.age;
+        owner = "nekomangini";
+      };
+      "beszel-env" = {
+        file = ../../../secrets/beszel-env.age;
         owner = "nekomangini";
       };
     };

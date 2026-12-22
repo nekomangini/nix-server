@@ -138,8 +138,7 @@ in
                   widget = {
                     type = "nextcloud";
                     url = "http://nextcloud.home";
-                    username = "{{HOMEPAGE_VAR_NEXTCLOUD_USER}}";
-                    password = "{{HOMEPAGE_VAR_NEXTCLOUD_PASS}}";
+                    key = "{{HOMEPAGE_VAR_NEXTCLOUD_TOKEN}}";
                   };
                 };
               }
@@ -253,14 +252,16 @@ in
             };
           }
           {
-            "Netdata" = {
-              description = "System Monitor";
-              href = "http://netdata.home";
-              icon = "netdata.png";
+            "Beszel" = {
+              description = "Lightweight System Monitor";
+              href = "http://beszel.home";
+              icon = "beszel.png";
               widget = {
-                type = "netdata";
-                url = "http://${pc-server}:19999";
-                metric = "system.ram";
+                type = "beszel";
+                url = "http://${pc-server}:8090";
+                username = "{{HOMEPAGE_VAR_BESZEL_USER}}";
+                password = "{{HOMEPAGE_VAR_BESZEL_PASS}}";
+                version = 2;
               };
             };
           }
@@ -271,7 +272,7 @@ in
               icon = "qbittorrent.png";
               widget = {
                 type = "qbittorrent";
-                url = "http://${pc-server}:8080";
+                url = "http://127.0.0.1:8080";
               };
             };
           }

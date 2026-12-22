@@ -3,11 +3,10 @@
 {
   programs.rofi = {
     enable = true;
-    terminal = "${pkgs.kitty}/bin/kitty";
 
-    theme = "dark-minimal";
+    settings = {
+      terminal = "${pkgs.kitty}/bin/kitty";
 
-    extraConfig = {
       modi = "drun,run,window";
       show-icons = true;
       icon-theme = "Papirus-Dark";
@@ -16,6 +15,8 @@
       display-window = " ";
       drun-display-format = "{name}";
     };
+
+    theme = "dark-minimal";
   };
 
   # Minimal theme

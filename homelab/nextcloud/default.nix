@@ -15,7 +15,7 @@
   services.nextcloud = {
     enable = true;
     datadir = "/mnt/D/homelab/nextcloud";
-    package = pkgs.nextcloud33;
+    package = pkgs.nextcloud35;
     hostName = "nextcloud.home";
     https = false; # using http via Caddy
 
@@ -24,8 +24,8 @@
     maxUploadSize = "16G";
 
     config = {
-      adminpassFile = "/run/agenix/nextcloud-admin";
-      adminuser = "admin";
+      # adminpassFile = "/run/agenix/nextcloud-admin";
+      # adminuser = "admin";
       dbtype = "pgsql"; # or "sqlite"
     };
 
@@ -37,8 +37,15 @@
         "nextcloud.home"
         "192.168.1.200"
       ];
-      trusted_proxies = [ "127.0.0.1" ];
+      trusted_proxies = [
+        "127.0.0.1"
+        "::1"
+      ];
       overwriteprotocol = "http";
+    };
+
+    phpOptions = {
+      "opcache.interned_strings_buffer" = "16";
     };
   };
 

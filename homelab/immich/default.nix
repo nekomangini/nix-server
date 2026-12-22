@@ -7,6 +7,7 @@
     port = 2283;
     host = "0.0.0.0";
     mediaLocation = "/mnt/D/homelab/media/photos/immich";
+    machine-learning.enable = false;
 
     settings = null;
   };
@@ -17,6 +18,4 @@
   ];
 
   services.redis.servers.immich.logLevel = "warning";
-
-  nixpkgs.config.permittedInsecurePackages = [ "immich-2.7.5" ];
 }

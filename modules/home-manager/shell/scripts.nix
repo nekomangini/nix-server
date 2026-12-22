@@ -184,7 +184,7 @@ in
     '')
 
     (writeShellScriptBin "popup-terminal" ''
-      exec ${kitty}/bin/kitty"
+      exec ${kitty}/bin/kitty "$@"
     '')
 
     # ===== Scripts=====

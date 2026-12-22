@@ -46,9 +46,6 @@
       "http://dashboard.home" = {
         extraConfig = "reverse_proxy localhost:3333";
       };
-      "http://netdata.home" = {
-        extraConfig = "reverse_proxy localhost:19999";
-      };
       "http://nextcloud.home" = {
         extraConfig = "reverse_proxy localhost:9600";
       };
@@ -60,6 +57,9 @@
       };
       "http://qbittorrent.home" = {
         extraConfig = "reverse_proxy 127.0.0.1:8080";
+      };
+      "http://beszel.home" = {
+        extraConfig = "reverse_proxy localhost:8090";
       };
     };
   };
