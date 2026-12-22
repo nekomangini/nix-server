@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 
 {
   systemd.services.nextcloud-backup = {
@@ -37,7 +37,8 @@
         fi
 
         echo "Backing up PostgreSQL database..."
-        ${pkgs.postgresql}/bin/pg_dump nextcloud > "$BACKUP_PATH/nextcloud-db.sql"
+        # ${pkgs.postgresql}/bin/pg_dump nextcloud > "$BACKUP_PATH/nextcloud-db.sql"
+        ${config.services.postgresql.package}/bin/pg_dump nextcloud > "$BACKUP_PATH/nextcloud-db.sql"
 
         echo "Backup complete: $BACKUP_PATH"
 

@@ -1052,7 +1052,7 @@
 
 ;; name, folder, commit-message prefix
 (defconst my-sync-repos
-  '(("notes"     "/home/nekomangini/notes/"                   "update notes")
+  '(("notes"     "~/notes/"                                   "update notes")
     ("blog"      "/mnt/D/dev/02-areas/nekomangini.github.io/" "update blog")
     ("nekopaper" "/mnt/D/dev/02-areas/nekopaper/"             "chore: update wallpaper")))
 

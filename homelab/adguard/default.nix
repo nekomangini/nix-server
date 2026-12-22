@@ -4,9 +4,9 @@
   services.adguardhome = {
     enable = true;
     mutableSettings = false;
-    host = "0.0.0.0";
-    port = 3004;
     settings = {
+      http.address = "0.0.0.0:3004";
+
       dns = {
         bind_hosts = [ "0.0.0.0" ];
         upstream_dns = [

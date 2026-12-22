@@ -99,7 +99,7 @@ Backups are automated with systemd timers — Nextcloud has daily backups with 7
 | [[https://jotty.page][Jotty]]        | Notes                                                                           |
 | [[https://github.com/alexta69/metube][MeTube]]       | yt-dlp download frontend                                                        |
 | [[https://github.com/louislam/uptime-kuma][Uptime Kuma]]  | Uptime monitoring, with Discord notifications/alerts                            |
-| [[https://www.netdata.cloud][Netdata]]      | Real-time metrics, alerts to Discord                                            |
+| [[https://www.beszel.dev][beszel]]       | Lightweight server monitoring, alerts to Discord                                |
 | [[https://gethomepage.dev][Homepage]]     | Dashboard for the whole stack                                                   |
 | [[https://github.com/5rahim/seanime][Seanime]]      | Open-source media server with web interface and desktop app for anime and manga |
 | [[https://www.qbittorrent.org][qBittorent]]   | Free, open-source, and ad-free BiTorrent client                                 |

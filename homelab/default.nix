@@ -3,6 +3,7 @@
 {
   imports = [
     ./adguard
+    ./beszel
     ./caddy
     ./filebrowser
     ./forgejo
@@ -15,7 +16,6 @@
     ./metube
     ./navidrome
     ./nextcloud
-    ./netdata
     ./qbittorent
     ./radicale
     ./seanime
