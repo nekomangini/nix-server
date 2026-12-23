@@ -9,6 +9,12 @@
 (setq user-full-name "Encar Salazar"
       user-mail-address "nekomangini.dev@gmail.com")
 
+;; sylphiette -> custom-sylphiette.el, roxy -> custom-roxy.el
+(defconst my-host (car (split-string (system-name) "\\.")))
+
+(setq custom-file
+      (expand-file-name (format "custom-%s.el" my-host) doom-user-dir))
+
 ;; Doom exposes five (optional) variables for controlling fonts in Doom:
 ;;
 ;; - `doom-font' -- the primary font to use
@@ -52,7 +58,7 @@
 
 
 ;; Doom
-;; (setq doom-theme 'doom-acario-dark)
+(setq doom-theme 'doom-acario-dark)
 ;; (setq doom-theme 'doom-ayu-dark)
 ;; (setq doom-theme 'doom-gruvbox)
 ;; (setq doom-theme 'doom-zenburn)
@@ -60,7 +66,7 @@
 ;; (setq doom-theme 'doom-solarized-dark)
 ;; (setq doom-theme 'doom-tokyo-night)
 ;; (setq doom-theme 'doom-oksolar-dark)
-(setq doom-theme 'doom-moonlight)
+;; (setq doom-theme 'doom-moonlight)
 ;; (setq doom-theme 'modus-vivendi)
 
 (set-frame-parameter nil 'screen-gamma 1.8)
@@ -266,7 +272,7 @@
 
 (after! org
   ;; Canonical location
-  (setq org-directory "/home/nekomangini/notes/")
+  (setq org-directory "~/notes/")
 
   ;; ─────────────────────────────────────────────────────────────────────────
   ;; TODO keywords
@@ -330,14 +336,14 @@
 
 ;; Initialize with base directories (dynamic will expand from here)
 (setq org-agenda-files
-      '("/home/nekomangini/notes/inbox.org"
-        "/home/nekomangini/notes/journal/daily/"
-        "/home/nekomangini/notes/journal/weekly/"
-        "/home/nekomangini/notes/journal/dream/"
-        "/home/nekomangini/notes/journal/profit/"
-        "/home/nekomangini/notes/journal/motorcycle/"
-        "/home/nekomangini/notes/journal/bike/"
-        "/home/nekomangini/notes/journal/spanish/"))
+      '("~/notes/inbox.org"
+        "~/notes/journal/daily/"
+        "~/notes/journal/weekly/"
+        "~/notes/journal/dream/"
+        "~/notes/journal/profit/"
+        "~/notes/journal/motorcycle/"
+        "~/notes/journal/bike/"
+        "~/notes/journal/spanish/"))
 
 ;; Remember org-agenda-files between sessions
 ;; (add-to-list 'savehist-additional-variables 'org-agenda-files)
@@ -424,7 +430,7 @@
   (setq org-capture-templates
         '(;; Inbox
           ("i" "Inbox" entry
-           (file "/home/nekomangini/notes/inbox.org")
+           (file "~/notes/inbox.org")
            "* %?\n%U\n"
            :empty-lines 1)
 
@@ -434,7 +440,7 @@
             (lambda ()
               (let* ((year (format-time-string "%Y"))
                      (date (format-time-string "%Y-%m-%d"))
-                     (path (format "/home/nekomangini/notes/journal/daily/%s/%s.org" year date)))
+                     (path (format "~/notes/journal/daily/%s/%s.org" year date)))
                 (make-directory (file-name-directory path) t)
                 path)))
            "%?"
@@ -447,7 +453,7 @@
             (lambda ()
               (let* ((year (format-time-string "%Y"))
                      (date (format-time-string "%Y-%m-%d")))
-                (format "/home/nekomangini/notes/journal/dream/%s/%s.org" year date)))
+                (format "~/notes/journal/dream/%s/%s.org" year date)))
             "Dream")
            "* %?\n%U\n"
            :empty-lines 1)
@@ -457,7 +463,7 @@
             (lambda ()
               (let* ((year (format-time-string "%Y"))
                      (date (format-time-string "%Y-%m-%d")))
-                (format "/home/nekomangini/notes/journal/profit/%s/%s.org" year date)))
+                (format "~/notes/journal/profit/%s/%s.org" year date)))
             "Notes")
            "* %?\n%U\n"
            :empty-lines 1)
@@ -467,7 +473,7 @@
             (lambda ()
               (let* ((year (format-time-string "%Y"))
                      (date (format-time-string "%Y-%m-%d")))
-                (format "/home/nekomangini/notes/journal/motorcycle/%s/%s.org" year date)))
+                (format "~/notes/journal/motorcycle/%s/%s.org" year date)))
             "Motorcycle Notes")
            "* %?\n%U\n"
            :empty-lines 1)
@@ -477,7 +483,7 @@
             (lambda ()
               (let* ((year (format-time-string "%Y"))
                      (date (format-time-string "%Y-%m-%d")))
-                (format "/home/nekomangini/notes/journal/bike/%s/%s.org" year date)))
+                (format "~/notes/journal/bike/%s/%s.org" year date)))
             "Bike Notes")
            "* %?\n%U\n"
            :empty-lines 1)
@@ -487,7 +493,7 @@
             (lambda ()
               (let* ((year (format-time-string "%Y"))
                      (date (format-time-string "%Y-%m-%d")))
-                (format "/home/nekomangini/notes/journal/spanish/%s/%s.org" year date)))
+                (format "~/notes/journal/spanish/%s/%s.org" year date)))
             "Notes")
            "* %?\n%U\n"
            :empty-lines 1))))
@@ -1051,10 +1057,20 @@
        :desc "dev"        "d" #'my/vterm-dev))
 
 ;; name, folder, commit-message prefix
+;; Where the dev repos live on this machine
+(defconst my-dev-dir
+  (if (file-directory-p "/mnt/D/dev/")
+      "/mnt/D/dev/"
+    "~/dev/"))   ; change to wherever the repos live on roxy
+
+;; name, folder, commit-message prefix
+;; Repos whose folder doesn't exist on this machine are dropped from the menu.
 (defconst my-sync-repos
-  '(("notes"     "~/notes/"                                   "update notes")
-    ("blog"      "/mnt/D/dev/02-areas/nekomangini.github.io/" "update blog")
-    ("nekopaper" "/mnt/D/dev/02-areas/nekopaper/"             "chore: update wallpaper")))
+  (seq-filter
+   (lambda (repo) (file-directory-p (nth 1 repo)))
+   `(("notes"     "~/notes/"                                             "update notes")
+     ("blog"      ,(concat my-dev-dir "02-areas/nekomangini.github.io/") "update blog")
+     ("nekopaper" ,(concat my-dev-dir "02-areas/nekopaper/")             "chore: update wallpaper"))))
 
 (defun my-sync--git (&rest args)
   "Run git with ARGS. Output goes to *sync-log*. Return the exit code."
@@ -1067,7 +1083,11 @@
 
 (defun my-sync-manager (name)
   "Pull, commit and push the repo called NAME."
-  (interactive (list (completing-read "Sync repo: " my-sync-repos nil t)))
+  (interactive
+   (progn
+     (unless my-sync-repos
+       (user-error "No sync repos found on this machine"))
+     (list (completing-read "Sync repo: " my-sync-repos nil t))))
   (let* ((repo (cdr (assoc name my-sync-repos)))
          (default-directory (car repo))
          (msg (format "%s %s" (cadr repo) (format-time-string "%m-%d-%Y"))))
