@@ -1,9 +1,20 @@
 ---@diagnostic disable: undefined-global
 
 -- Monitors
+-- LG
 hl.monitor({ output = "DP-1", mode = "1920x1080@60", position = "0x0", scale = 1 })
+-- Philips
 hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "1920x0", scale = 1, transform = 3 })
-hl.monitor({ output = "DVI-D-1", mode = "1920x1080@60", position = "3000x0", scale = 1 })
+--  Aopen
+-- hl.monitor({ output = "DVI-D-1", mode = "1920x1080@60", position = "3000x0", scale = 1 })
+-- Benq
+hl.monitor({
+	output = "DVI-D-1",
+	mode = "1366x768@59.79",
+	position = "3000x0",
+	scale = 1,
+	reserved_area = { top = 0, bottom = 70, left = 0, right = 0 },
+})
 
 -- Workspaces per monitor
 local monitor_workspaces = {
