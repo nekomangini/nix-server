@@ -3,7 +3,8 @@
 {
   imports = [
     ./fish
-    ./scripts.nix
+    # ./scripts.nix
+    ./scripts
     ./ndir.nix
   ];
 }
