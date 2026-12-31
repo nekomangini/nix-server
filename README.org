@@ -53,12 +53,12 @@ My personal Nix configuration: a NixOS desktop and home lab, plus a laptop runni
 
 ** Desktop environment
 
-Multi-compositor setup, switched per-session depending on what I'm feeling:
+Multi-compositor setup—switched per session depending on my mood or what's actually working:
 
 - *i3* — X11 window manager; uses autorandr for dynamic output management
 - *Qtile* — alternative X11 window manager
-- *Niri* — main compositor (dual/triple monitor); uses Kanshi for dynamic output management instead of inline =output= configurations in =config.kdl=
-- *Hyprland* — alternative compositor, integrated with the Noctalia Shell
+- *Hyprland* — main compositor (dual monitor), integrated with the Noctalia Shell
+- *Niri* — alternative compositor; uses Kanshi for dynamic output management instead of inline =output= configurations in =config.kdl=
 - *MangoWM* — alternative Wayland compositor for single-monitor setup, integrated with the Noctalia Shell
 
 Shared stack across all compositors:
@@ -68,7 +68,6 @@ Shared stack across all compositors:
 
 Notable fixes documented in-repo:
 
-- Three-monitor layout, including a 32" TV as a third display
 - Wayland/Emacs compatibility via =emacs-pgtk= under Niri
 - KDE Connect split module: firewall rule lives in the NixOS module, the service itself in Home Manager
 - Vue LSP in Helix — hybrid mode bundling =@vue/typescript-plugin= from the Nix store path
@@ -76,7 +75,7 @@ Notable fixes documented in-repo:
 
 ** Home lab (=homelab/=)
 
-Everything runs on the desktop host, fronted by **Caddy** as a reverse proxy on =*.home= domains, deployed as NixOS modules (Docker-only apps run via =virtualisation.oci-containers= on Podman), with all secrets managed through **agenix**.
+Everything runs on the desktop host, fronted by *Caddy* as a reverse proxy on =*.home= domains, deployed as NixOS modules (Docker-only apps run via =virtualisation.oci-containers= on Podman), with all secrets managed through **agenix**.
 
 Backups are automated with systemd timers — Nextcloud has daily backups with 7-day retention.
 

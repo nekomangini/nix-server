@@ -6,7 +6,7 @@ let
 in
 
 {
-  imports = [ ../shell/scripts.nix ];
+  imports = [ ../shell/scripts ];
 
   xdg.configFile = lib.listToAttrs (
     map (f: {

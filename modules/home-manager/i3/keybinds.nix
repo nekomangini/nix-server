@@ -18,7 +18,7 @@ in
 
 {
   imports = [
-    ../../home-manager/shell/scripts.nix
+    ../../home-manager/shell/scripts
   ];
 
   xsession.windowManager.i3 = {
@@ -115,7 +115,7 @@ in
         "XF86AudioPause" = "exec playerctl play-pause";
 
         # ===== SCREENSHOTS =====
-        # Imported from shell/scripts.nix
+        # Imported from shell/scripts
         # NOTE: Check modules/scripts/x11-screenshot.nix
         "Print" = "exec x-screenshot DVI";
         "Shift+Print" = "exec x-screenshot HDMI";

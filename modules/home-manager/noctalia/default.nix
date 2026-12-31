@@ -46,7 +46,7 @@
 
         monitor.hdmi = {
           match = "HDMI-A-1";
-          position = "top";
+          position = "right";
           start = [ "workspaces" ];
           center = [ "media" ];
           end = [
@@ -57,8 +57,8 @@
         };
 
         monitor.dvi = {
-          match = "DVI-D-1";
-          position = "right";
+          match = "DP-1";
+          position = "top";
         };
       };
 

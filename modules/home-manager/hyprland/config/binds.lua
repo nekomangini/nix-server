@@ -1,56 +1,63 @@
 ---@diagnostic disable: undefined-global
 
+---------------------------------------------------------------------------
+-- Variables
+---------------------------------------------------------------------------
 local mainMod = "SUPER"
 local ipc = "noctalia msg "
 local dirs = { h = "l", j = "d", k = "u", l = "r" }
+local ws_per_monitor = 5 -- must match monitor_workspaces in rules.lua
+local locked = { locked = true }
+local LEFT, RIGHT = "DP-1", "HDMI-A-1"
 
--- Core Window Actions
-hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exit())
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
+---------------------------------------------------------------------------
+-- Input
+---------------------------------------------------------------------------
+-- Caps Lock acts as Super. Press both Shifts to toggle Caps Lock.
+hl.config({ input = { kb_options = "caps:super,shift:both_capslock" } })
 
--- Applications & Scripts
-hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("alacritty"))
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("foot"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("emacs-gui-wayland"))
-hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("emacsclient --eval '(thanos/type)'"))
-hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd("emacs-dired-wayland"))
-
--- Mouse Binds
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
-
--- Workspaces (1-10)
-for i = 1, 10 do
-	local key = i % 10
-	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+---------------------------------------------------------------------------
+-- Helpers
+---------------------------------------------------------------------------
+-- "SUPER + <keys>"
+local function mod(keys)
+	return mainMod .. " + " .. keys
 end
 
--- Noctalia Shell
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(ipc .. "panel-toggle launcher"))
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(ipc .. "panel-toggle control-center"))
-hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd(ipc .. "settings-toggle"))
-hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd(ipc .. "session lock"))
-hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(ipc .. "panel-toggle session")) -- logout / reboot / shutdown menu
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(ipc .. "panel-toggle clipboard")) -- clipboard history
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(ipc .. "panel-toggle wallpaper")) -- wallpaper
-hl.bind("ALT + Tab", hl.dsp.exec_cmd(ipc .. "window-switcher hold"))
-hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd(ipc .. "window-switcher hold reverse"))
-hl.bind("Print", hl.dsp.exec_cmd(ipc .. "screenshot-fullscreen pick"))
-hl.bind("CTRL + Print", hl.dsp.exec_cmd(ipc .. "screenshot-fullscreen all"))
-
--- Movement & Navigation
-for key, dir in pairs(dirs) do
-	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ direction = dir }))
-	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = dir }))
+local function run(keys, cmd, opts)
+	hl.bind(keys, hl.dsp.exec_cmd(cmd), opts)
 end
 
--- Cycle through non-empty workspaces on the current monitor.
--- Must match the monitor_workspaces split in rules.lua (5 per monitor).
-local ws_per_monitor = 5
+local function noctalia(keys, msg, opts)
+	run(keys, ipc .. msg, opts)
+end
 
+-- Send a layout message, only on scrolling workspaces
+local function scroll_bind(keys, get_msg)
+	hl.bind(keys, function()
+		local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
+		if not ws or ws.tiled_layout ~= "scrolling" then
+			return
+		end
+		local msg = get_msg()
+		if msg then
+			hl.dispatch(hl.dsp.layout(msg))
+		end
+	end)
+end
+
+-- Toggle the focused column between full and half size
+local widened = {}
+local function toggle_width()
+	local win = hl.get_active_window()
+	if not win then
+		return nil
+	end
+	widened[win.address] = not widened[win.address]
+	return widened[win.address] and "colresize 1.0" or "colresize 0.5"
+end
+
+-- Focus the next non-empty workspace on the current monitor
 local function cycle_workspace(step)
 	local active = hl.get_active_workspace()
 	if not active then
@@ -69,28 +76,112 @@ local function cycle_workspace(step)
 	end
 end
 
-hl.bind(mainMod .. " + I", function()
+local function scratchpad(keys, name, monitor)
+	hl.bind(keys, function()
+		if monitor then
+			hl.dispatch(hl.dsp.focus({ monitor = monitor }))
+		end
+		hl.dispatch(hl.dsp.workspace.toggle_special(name))
+	end)
+end
+
+---------------------------------------------------------------------------
+-- Applications
+---------------------------------------------------------------------------
+run(mod("E"), "emacs-gui-wayland")
+run(mod("T"), "dev-workspace-wayland")
+run(mod("U"), "emacs-org-agenda")
+run(mod("W"), "emacs-org-index")
+run(mod("SHIFT + E"), "emacsclient --eval '(thanos/type)'")
+
+---------------------------------------------------------------------------
+-- Scratchpads
+---------------------------------------------------------------------------
+scratchpad(mod("M"), "media", RIGHT)
+scratchpad(mod("B"), "dropdown", LEFT)
+scratchpad(mod("apostrophe"), "capture", LEFT)
+scratchpad(mod("RETURN"), "term")
+
+---------------------------------------------------------------------------
+-- Window actions
+---------------------------------------------------------------------------
+hl.bind(mod("Q"), hl.dsp.window.close())
+hl.bind(mod("V"), hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mod("F"), hl.dsp.window.fullscreen())
+hl.bind(mod("mouse:272"), hl.dsp.window.drag(), { mouse = true })
+hl.bind(mod("mouse:273"), hl.dsp.window.resize(), { mouse = true })
+
+---------------------------------------------------------------------------
+-- Focus and move: windows and monitors
+---------------------------------------------------------------------------
+for key, dir in pairs(dirs) do
+	hl.bind(mod(key), hl.dsp.focus({ direction = dir }))
+	hl.bind(mod("SHIFT + " .. key), hl.dsp.window.move({ direction = dir }))
+end
+
+hl.bind(mod("N"), hl.dsp.focus({ monitor = "r" }))
+hl.bind(mod("P"), hl.dsp.focus({ monitor = "l" }))
+hl.bind(mod("SHIFT + N"), hl.dsp.window.move({ monitor = "r" }))
+hl.bind(mod("SHIFT + P"), hl.dsp.window.move({ monitor = "l" }))
+
+---------------------------------------------------------------------------
+-- Workspaces
+---------------------------------------------------------------------------
+for i = 1, 10 do
+	local key = tostring(i % 10)
+	hl.bind(mod(key), hl.dsp.focus({ workspace = i }))
+	hl.bind(mod("SHIFT + " .. key), hl.dsp.window.move({ workspace = i }))
+end
+
+hl.bind(mod("I"), function()
 	cycle_workspace(-1)
 end)
-hl.bind(mainMod .. " + O", function()
+hl.bind(mod("O"), function()
 	cycle_workspace(1)
 end)
--- hl.bind(mainMod .. " + I", hl.dsp.focus({ workspace = "m-1" }))
--- hl.bind(mainMod .. " + O", hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mod("BACKSLASH"), hl.dsp.focus({ workspace = "previous" }))
 
-hl.bind(mainMod .. " + N", hl.dsp.focus({ monitor = "r" }))
-hl.bind(mainMod .. " + P", hl.dsp.focus({ monitor = "l" }))
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.window.move({ monitor = "r" }))
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.move({ monitor = "l" }))
-hl.bind(mainMod .. " + BACKSLASH", hl.dsp.focus({ workspace = "previous" }))
+---------------------------------------------------------------------------
+-- Scrolling layout
+---------------------------------------------------------------------------
+scroll_bind(mod("period"), function()
+	return "move +col"
+end)
+scroll_bind(mod("comma"), function()
+	return "move -col"
+end)
+scroll_bind(mod("R"), toggle_width)
+scroll_bind(mod("CTRL + R"), function()
+	return "colresize +conf"
+end)
 
--- Audio Controls
-local locked = { locked = true }
+---------------------------------------------------------------------------
+-- Noctalia shell
+---------------------------------------------------------------------------
+noctalia(mod("D"), "panel-toggle launcher")
+noctalia(mod("S"), "panel-toggle control-center")
+noctalia(mod("SHIFT + S"), "settings-toggle")
+noctalia(mod("C"), "panel-toggle clipboard")
+noctalia(mod("SHIFT + W"), "panel-toggle wallpaper")
+noctalia("ALT + Tab", "window-switcher hold")
+noctalia("ALT + SHIFT + Tab", "window-switcher hold reverse")
+noctalia("Print", "screenshot-fullscreen pick")
+noctalia("CTRL + Print", "screenshot-fullscreen all")
 
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(ipc .. "volume-up"), locked)
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(ipc .. "volume-down"), locked)
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd(ipc .. "volume-mute"), locked)
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), locked)
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), locked)
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), locked)
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), locked)
+---------------------------------------------------------------------------
+-- Session
+---------------------------------------------------------------------------
+noctalia(mod("CTRL + L"), "session lock")
+noctalia(mod("X"), "panel-toggle session") -- logout / reboot / shutdown menu
+hl.bind(mod("CTRL + Q"), hl.dsp.exit())
+
+---------------------------------------------------------------------------
+-- Media keys (work while locked)
+---------------------------------------------------------------------------
+noctalia("XF86AudioRaiseVolume", "volume-up", locked)
+noctalia("XF86AudioLowerVolume", "volume-down", locked)
+noctalia("XF86AudioMute", "volume-mute", locked)
+run("XF86AudioNext", "playerctl next", locked)
+run("XF86AudioPrev", "playerctl previous", locked)
+run("XF86AudioPlay", "playerctl play-pause", locked)
+run("XF86AudioPause", "playerctl play-pause", locked)
